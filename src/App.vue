@@ -47,7 +47,8 @@ const STORAGE_KEY = 'pawtuber:config:v1'
 const LOGO_URL = `${import.meta.env.BASE_URL}favicon.svg`
 const REPO_URL = 'https://github.com/LingXi-fur/pawtuber'
 const DISCUSSIONS_URL = `${REPO_URL}/discussions`
-const ISSUES_URL = `${REPO_URL}/issues/new/choose`
+const FEEDBACK_URL = 'https://lingxi-fur.github.io/?app=pawtuber#feedback'
+const HUB_URL = 'https://lingxi-fur.github.io/'
 
 type AvatarMode = 'vector' | 'pngtuber'
 type PanelTab = 'customize' | 'pngtuber' | 'obs'
@@ -1113,7 +1114,7 @@ onUnmounted(() => {
         </p>
         <div class="flex flex-wrap items-center gap-3">
           <a
-            :href="ISSUES_URL"
+            :href="FEEDBACK_URL"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1 font-bold text-amber-700 hover:underline"
@@ -1133,13 +1134,13 @@ onUnmounted(() => {
           </a>
           <span class="text-stone-300">·</span>
           <a
-            href="https://lingxi-fur.github.io/furkit/"
+            :href="HUB_URL"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1 font-semibold text-stone-600 hover:text-amber-700 hover:underline"
           >
             <Camera class="w-3.5 h-3.5" />
-            {{ t('姊妹项目：FurKit 12合1 工具箱', 'Sister App: FurKit 12-in-1') }}
+            {{ t('全部开源项目总站', 'All Furry Apps Hub') }}
           </a>
         </div>
       </div>
