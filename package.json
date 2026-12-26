@@ -1,0 +1,40 @@
+{
+  "name": "pawtuber",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "PawTuber · 毛爪桌宠与兽设互动直播挂件工坊 — 免费开源、纯前端本地运行的 Furry 矢量捏脸 Bongo 桌宠 / OBS 透明底 PNGTuber 挂件生成器",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run --maxWorkers=2",
+    "typecheck": "vue-tsc -b --noEmit"
+  },
+  "keywords": [
+    "furry",
+    "fursona",
+    "pngtuber",
+    "bongo-cat",
+    "vtuber",
+    "obs-overlay",
+    "streaming",
+    "vue3",
+    "typescript"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "lucide-vue-next": "^0.511.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@vitejs/plugin-vue": "^5.2.3",
+    "tailwindcss": "^4.1.4",
+    "typescript": "~5.8.2",
+    "vite": "^6.3.2",
+    "vitest": "^3.1.2",
+    "vue-tsc": "^2.2.8"
+  }
+}

@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+html.stage-transparent,
+html.stage-transparent body {
+  background: transparent !important;
+  overflow: hidden;
+}

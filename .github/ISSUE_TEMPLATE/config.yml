@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 PawTuber 同好晒毛与交流区 (Discussions)
+    url: https://github.com/LingXi-fur/pawtuber/discussions
+    about: 晒出你捏的毛爪桌宠、分享 OBS 直播预设链接，或聊聊功能建议！
+  - name: 🌐 在线打开 PawTuber
+    url: https://lingxi-fur.github.io/pawtuber/
+    about: 无需安装，浏览器即开即玩
+  - name: 🐾 姊妹项目：FurKit 毛毛工具箱 (12合1)
+    url: https://lingxi-fur.github.io/furkit/
+    about: 毛选片 / 画框防盗 / 电子名片 / 兽设卡 / 无料拼版等 12 大工具
