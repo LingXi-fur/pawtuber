@@ -280,6 +280,32 @@ const outlineStroke = '#272324'
           />
         </g>
 
+        <!-- 7. SNOW LEOPARD: Plush rounded big-cat ears with charcoal back rim -->
+        <g v-else-if="config.species === 'snowleopard'">
+          <g :transform="`rotate(${-earTwitchDeg * 0.8} 205 168)`">
+            <ellipse cx="204" cy="146" rx="40" ry="38" :fill="config.primaryColor" :stroke="outlineStroke" stroke-width="6.5" />
+            <ellipse cx="206" cy="150" rx="22" ry="20" :fill="config.earInnerColor" />
+            <path d="M172 132 C180 112 204 108 220 114" fill="none" :stroke="config.noseColor" stroke-width="7" stroke-linecap="round" opacity="0.7" />
+          </g>
+          <g :transform="`rotate(${earTwitchDeg * 0.8} 395 168)`">
+            <ellipse cx="396" cy="146" rx="40" ry="38" :fill="config.primaryColor" :stroke="outlineStroke" stroke-width="6.5" />
+            <ellipse cx="394" cy="150" rx="22" ry="20" :fill="config.earInnerColor" />
+            <path d="M428 132 C420 112 396 108 380 114" fill="none" :stroke="config.noseColor" stroke-width="7" stroke-linecap="round" opacity="0.7" />
+          </g>
+        </g>
+
+        <!-- 8. RED PANDA: Iconic white-rimmed round ears -->
+        <g v-else-if="config.species === 'redpanda'">
+          <g :transform="`rotate(${-earTwitchDeg * 0.85} 202 162)`">
+            <circle cx="196" cy="142" r="42" :fill="config.secondaryColor" :stroke="outlineStroke" stroke-width="6.5" />
+            <circle cx="200" cy="146" r="26" :fill="config.primaryColor" />
+          </g>
+          <g :transform="`rotate(${earTwitchDeg * 0.85} 398 162)`">
+            <circle cx="404" cy="142" r="42" :fill="config.secondaryColor" :stroke="outlineStroke" stroke-width="6.5" />
+            <circle cx="400" cy="146" r="26" :fill="config.primaryColor" />
+          </g>
+        </g>
+
         <!-- Optional Headband Headphones (behind/over crown) -->
         <g v-if="config.accessory === 'headphones'">
           <path
@@ -308,6 +334,16 @@ const outlineStroke = '#272324'
           stroke-width="6.5"
           stroke-linejoin="round"
         />
+        <!-- Species Forehead Markings (Snow Leopard rosettes / Red Panda white brows) -->
+        <g v-if="config.species === 'snowleopard'" opacity="0.55">
+          <ellipse cx="268" cy="156" rx="9" ry="7" fill="none" :stroke="config.noseColor" stroke-width="4" />
+          <ellipse cx="300" cy="148" rx="8" ry="6" fill="none" :stroke="config.noseColor" stroke-width="4" />
+          <ellipse cx="332" cy="156" rx="9" ry="7" fill="none" :stroke="config.noseColor" stroke-width="4" />
+        </g>
+        <g v-else-if="config.species === 'redpanda'">
+          <ellipse cx="252" cy="182" rx="14" ry="9" :fill="config.secondaryColor" />
+          <ellipse cx="348" cy="182" rx="14" ry="9" :fill="config.secondaryColor" />
+        </g>
         <ellipse
           v-else
           cx="300"

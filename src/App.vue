@@ -1109,7 +1109,7 @@ onUnmounted(() => {
     <footer class="border-t border-stone-200/80 bg-white/75 mt-8">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500">
         <p>
-          🐾 <strong class="text-stone-800">PawTuber v1.0</strong> —
+          🐾 <strong class="text-stone-800">PawTuber v1.1</strong> —
           {{ t('免费开源 · MIT License · 100% 浏览器本地运行，音频与贴图绝不上传', 'Free & Open Source · MIT · 100% Local Browser Processing') }}
         </p>
         <div class="flex flex-wrap items-center gap-3">

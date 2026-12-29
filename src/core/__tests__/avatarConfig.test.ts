@@ -10,10 +10,12 @@ import {
 } from '../avatarConfig'
 
 describe('PawTuber avatarConfig (预设分享编码 / OBS链接生成 / 随机捏脸校验)', () => {
-  it('provides 6 distinct built-in fursona presets', () => {
-    expect(FURSONA_PRESETS.length).toBe(6)
+  it('provides 8 distinct built-in fursona presets including snow leopard & red panda', () => {
+    expect(FURSONA_PRESETS.length).toBe(8)
     const species = new Set(FURSONA_PRESETS.map((p) => p.config.species))
-    expect(species.size).toBe(6)
+    expect(species.size).toBe(8)
+    expect(species.has('snowleopard')).toBe(true)
+    expect(species.has('redpanda')).toBe(true)
   })
 
   it('round-trips Chinese fursona configs cleanly through URL-safe preset tokens', () => {

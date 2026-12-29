@@ -1,4 +1,12 @@
-export type SpeciesId = 'fox' | 'wolf' | 'cat' | 'bunny' | 'dragon' | 'shiba'
+export type SpeciesId =
+  | 'fox'
+  | 'wolf'
+  | 'cat'
+  | 'bunny'
+  | 'dragon'
+  | 'shiba'
+  | 'snowleopard'
+  | 'redpanda'
 
 export type AccessoryId = 'none' | 'scarf' | 'headphones' | 'sunglasses' | 'bow' | 'bell-collar'
 
@@ -36,6 +44,8 @@ export interface FursonaPreset {
 export const SPECIES_OPTIONS: Array<{ id: SpeciesId; emoji: string; zh: string; en: string }> = [
   { id: 'fox', emoji: '🦊', zh: '狐狸', en: 'Fox' },
   { id: 'wolf', emoji: '🐺', zh: '狼', en: 'Wolf' },
+  { id: 'snowleopard', emoji: '🐆', zh: '雪豹', en: 'Snow Leopard' },
+  { id: 'redpanda', emoji: '🐼', zh: '小熊猫', en: 'Red Panda' },
   { id: 'shiba', emoji: '🐕', zh: '柴犬', en: 'Shiba' },
   { id: 'cat', emoji: '🐱', zh: '猫猫', en: 'Cat' },
   { id: 'bunny', emoji: '🐰', zh: '兔兔', en: 'Bunny' },
@@ -207,6 +217,50 @@ export const FURSONA_PRESETS: FursonaPreset[] = [
       showNameplate: true,
     },
   },
+  {
+    id: 'cloud-leopard',
+    zhName: '云绒雪豹',
+    enName: 'Cloud Snow Leopard',
+    emoji: '🐆',
+    config: {
+      name: '云绒雪豹',
+      species: 'snowleopard',
+      primaryColor: '#E2E8F0',
+      secondaryColor: '#F8FAFC',
+      earInnerColor: '#FBCFE8',
+      leftEyeColor: '#38BDF8',
+      rightEyeColor: '#38BDF8',
+      noseColor: '#475569',
+      accentColor: '#38BDF8',
+      accessory: 'scarf',
+      deskProp: 'boba',
+      showCheekTufts: true,
+      showBlush: true,
+      showNameplate: true,
+    },
+  },
+  {
+    id: 'cozy-redpanda',
+    zhName: '团子小熊猫',
+    enName: 'Cozy Red Panda',
+    emoji: '🐼',
+    config: {
+      name: '小团子',
+      species: 'redpanda',
+      primaryColor: '#D46028',
+      secondaryColor: '#FFF7ED',
+      earInnerColor: '#FFFFFF',
+      leftEyeColor: '#1E293B',
+      rightEyeColor: '#1E293B',
+      noseColor: '#292524',
+      accentColor: '#F59E0B',
+      accessory: 'bell-collar',
+      deskProp: 'camera',
+      showCheekTufts: true,
+      showBlush: true,
+      showNameplate: true,
+    },
+  },
 ]
 
 export function createDefaultConfig(): FursonaAvatarConfig {
@@ -228,7 +282,16 @@ function fromBase64Url(encoded: string): string {
   return new TextDecoder().decode(bytes)
 }
 
-const VALID_SPECIES = new Set<SpeciesId>(['fox', 'wolf', 'cat', 'bunny', 'dragon', 'shiba'])
+const VALID_SPECIES = new Set<SpeciesId>([
+  'fox',
+  'wolf',
+  'cat',
+  'bunny',
+  'dragon',
+  'shiba',
+  'snowleopard',
+  'redpanda',
+])
 const VALID_ACCESSORIES = new Set<AccessoryId>([
   'none',
   'scarf',
