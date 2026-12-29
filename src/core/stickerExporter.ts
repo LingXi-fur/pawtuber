@@ -10,6 +10,8 @@ export async function exportSvgElementToPngBlob(
   clone.setAttribute('width', String(size))
   clone.setAttribute('height', String(size))
 
+  // Fit once inside the square to preserve proportions in the transparent PNG.
+  clone.setAttribute('preserveAspectRatio', 'xMidYMid meet')
   const serialized = new XMLSerializer().serializeToString(clone)
   const svgBlob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' })
   const url = URL.createObjectURL(svgBlob)
@@ -29,18 +31,7 @@ export async function exportSvgElementToPngBlob(
     if (!ctx) throw new Error('Canvas 2D unavailable')
 
     // Keep background 100% transparent for QQ/WeChat/Telegram stickers & OBS!
-    const vb = svgEl.viewBox.baseVal
-    const srcRatio = vb && vb.width > 0 && vb.height > 0 ? vb.width / vb.height : 600 / 520
-    let drawW = size
-    let drawH = size
-    if (srcRatio > 1) {
-      drawH = Math.round(size / srcRatio)
-    } else {
-      drawW = Math.round(size * srcRatio)
-    }
-    const dx = Math.round((size - drawW) / 2)
-    const dy = Math.round((size - drawH) / 2)
-    ctx.drawImage(img, dx, dy, drawW, drawH)
+    ctx.drawImage(img, 0, 0, size, size)
 
     return await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob((b) => {

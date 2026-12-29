@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import JSZip from 'jszip'
 import {
   Camera,
   Check,
@@ -20,7 +19,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-vue-next'
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, h, render, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import FursonaSvgCanvas, { type FloatingParticle } from './components/FursonaSvgCanvas.vue'
 import PngTuberStage, { type CustomPngSlots } from './components/PngTuberStage.vue'
 import {
@@ -32,6 +31,8 @@ import {
   EXPRESSION_OPTIONS,
   FURSONA_PRESETS,
   generateRandomFursona,
+  MOUTH_OPTIONS,
+  sanitizeAvatarConfig,
   SPECIES_OPTIONS,
   type ExpressionId,
   type FursonaAvatarConfig,
@@ -82,7 +83,7 @@ function loadInitialState(): {
         const saved = localStorage.getItem(STORAGE_KEY)
         if (saved) {
           const parsed = JSON.parse(saved) as Partial<FursonaAvatarConfig>
-          config = { ...config, ...parsed }
+          config = sanitizeAvatarConfig(parsed)
         }
       } catch {
         // ignore storage error
@@ -117,6 +118,11 @@ const micError = ref('')
 const micThreshold = ref(0.08)
 const micLevel = ref(0)
 const simulateTalking = ref(false)
+const pendingMic = ref(false)
+const testLevel = ref(0)
+const exportError = ref('')
+const copyFallback = ref('')
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 // Custom PNGTuber uploaded local object URLs
 const pngSlots = reactive<CustomPngSlots>({
@@ -134,7 +140,7 @@ const mascotCanvasRef = ref<InstanceType<typeof FursonaSvgCanvas> | null>(null)
 
 const effectiveMouthOpen = computed(() => {
   if (simulateTalking.value) {
-    return 0.45 + Math.abs(Math.sin(Date.now() / 90)) * 0.45
+    return testLevel.value
   }
   if (!micEnabled.value) return 0
   if (micLevel.value < micThreshold.value) return 0
@@ -163,6 +169,7 @@ const stageBgClass = computed(() => {
 watch(
   () => ({ ...config }),
   (val) => {
+    if (stageMode.value) return
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(val))
     } catch {
@@ -254,15 +261,27 @@ function triggerBoop() {
 let micStream: MediaStream | null = null
 let micCtx: AudioContext | null = null
 let micRafId = 0
+let micVersion = 0
 
 async function toggleMic() {
-  if (micEnabled.value) {
+  if (micEnabled.value || pendingMic.value) {
     stopMic()
     return
   }
   micError.value = ''
+  const request = ++micVersion
+  pendingMic.value = true
   try {
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    if (request !== micVersion || document.hidden) {
+      stream.getTracks().forEach(track => track.stop())
+      return
+    }
+    micStream = stream
+    stream.getAudioTracks()[0]?.addEventListener('ended', () => {
+      if (request === micVersion) stopMic()
+    }, { once: true })
+    pendingMic.value = false
     const Ctor =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
@@ -274,8 +293,14 @@ async function toggleMic() {
     const data = new Uint8Array(analyser.fftSize)
     micEnabled.value = true
 
-    const poll = () => {
-      if (!micEnabled.value) return
+    let last = -100
+    const poll = (now = performance.now()) => {
+      if (!micEnabled.value || request !== micVersion) return
+      if (now - last < 32) {
+        micRafId = requestAnimationFrame(poll)
+        return
+      }
+      last = now
       analyser.getByteTimeDomainData(data)
       let sum = 0
       for (let i = 0; i < data.length; i++) {
@@ -288,6 +313,7 @@ async function toggleMic() {
     }
     poll()
   } catch {
+    if (request !== micVersion) return
     micError.value = t(
       '未能获取麦克风权限（请在浏览器地址栏允许麦克风，音频仅本地分析绝不上传）',
       'Microphone permission denied. Audio is analyzed locally only.',
@@ -297,6 +323,8 @@ async function toggleMic() {
 }
 
 function stopMic() {
+  micVersion++
+  pendingMic.value = false
   micEnabled.value = false
   micLevel.value = 0
   if (micRafId) cancelAnimationFrame(micRafId)
@@ -306,16 +334,27 @@ function stopMic() {
     micStream = null
   }
   if (micCtx) {
-    void micCtx.close()
+    void micCtx.close().catch(() => {})
     micCtx = null
   }
 }
 
+let talkTimer = 0
+function stopTest() {
+  clearTimeout(talkTimer)
+  simulateTalking.value = false
+  testLevel.value = 0
+}
 function triggerTestTalk() {
+  stopTest()
+  const levels = [.3, .65, .85, .42, .18, .32, .92, .65, .45, .23, .18, .58, .92, .58, .34, .18]
   simulateTalking.value = true
-  setTimeout(() => {
-    simulateTalking.value = false
-  }, 1600)
+  function next() {
+    testLevel.value = levels.shift() || 0
+    if (!testLevel.value) return stopTest()
+    talkTimer = window.setTimeout(next, 100)
+  }
+  next()
 }
 
 // Natural Periodic Blinking & Cursor Tracking
@@ -323,7 +362,7 @@ let blinkInterval: ReturnType<typeof setInterval> | null = null
 let blinkRelease: ReturnType<typeof setTimeout> | null = null
 
 function onPointerMove(e: MouseEvent) {
-  if (typeof window === 'undefined') return
+  if (motion.matches || document.hidden) return
   const nx = (e.clientX / window.innerWidth) * 2 - 1
   const ny = (e.clientY / window.innerHeight) * 2 - 1
   lookX.value = Math.max(-1, Math.min(1, nx))
@@ -357,6 +396,10 @@ function onGlobalKeydown(e: KeyboardEvent) {
     const label = e.key.length === 1 ? e.key.toUpperCase() : e.key === ' ' ? 'SPACE' : '🐾'
     triggerPawTap(undefined, label)
   }
+}
+
+function showPreview() {
+  window.scrollTo({ top: 0, behavior: 'instant' })
 }
 
 function applyPreset(presetConfig: FursonaAvatarConfig) {
@@ -406,27 +449,38 @@ async function exportAllExpressionsZip() {
   const svgEl = mascotCanvasRef.value?.getSvgElement()
   if (!svgEl || isExportingPack.value) return
   isExportingPack.value = true
-  const prevExp = expression.value
+  exportError.value = ''
+  const snapshot = { ...config }
+  // Render a detached snapshot. Blinking, typing and live mic input cannot change the pack.
+  const mount = document.createElement('div')
   try {
+    const { default: JSZip } = await import('jszip')
     const zip = new JSZip()
-    const safeName = (config.name || 'PawTuber').replace(/[\\/:*?"<>|\s]+/g, '_')
+    const safeName = (snapshot.name || 'PawTuber').replace(/[\\/:*?"<>|\s]+/g, '_')
     for (const item of EXPRESSION_OPTIONS) {
-      expression.value = item.id
-      await nextTick()
-      const currentSvg = mascotCanvasRef.value?.getSvgElement()
-      if (!currentSvg) continue
+      render(h(FursonaSvgCanvas, {
+        config: snapshot, expression: item.id,
+        leftPawDown: false, rightPawDown: false, mouthOpen: 0,
+        isTalking: false, isBlinking: false, lookX: 0, lookY: 0,
+        cameraFlash: false, boopActive: false, particles: [],
+      }), mount)
+      const currentSvg = mount.querySelector('svg')
+      if (!currentSvg) throw new Error('Missing sticker')
       const blob = await exportSvgElementToPngBlob(currentSvg, 1024)
       zip.file(`${safeName}_${item.id}_${item.en}.png`, blob)
     }
     const zipBlob = await zip.generateAsync({ type: 'blob' })
     triggerBlobDownload(zipBlob, `${safeName}_6Stickers_Pack.zip`)
+  } catch {
+    exportError.value = t('暂时无法导出贴纸包，请重试或单张保存。', 'Could not create the pack. Retry or save one sticker.')
   } finally {
-    expression.value = prevExp
+    render(null, mount)
     isExportingPack.value = false
   }
 }
 
 async function copyUrl(kind: 'obs' | 'share') {
+  copyFallback.value = ''
   const baseUrl = `${window.location.origin}${window.location.pathname}`
   const url =
     kind === 'obs'
@@ -437,14 +491,30 @@ async function copyUrl(kind: 'obs' | 'share') {
     copiedKind.value = kind
     setTimeout(() => (copiedKind.value = ''), 2200)
   } catch {
-    // ignore
+    copyFallback.value = url
   }
 }
 
-onMounted(() => {
-  window.addEventListener('mousemove', onPointerMove, { passive: true })
-  window.addEventListener('keydown', onGlobalKeydown)
+function suspend() {
+  stopMic()
+  stopTest()
+  if (blinkInterval) clearInterval(blinkInterval)
+  blinkInterval = null
+  if (blinkRelease) clearTimeout(blinkRelease)
+  isBlinking.value = false
+}
 
+function updateActivity() {
+  if (document.hidden) {
+    suspend()
+    return
+  }
+  if (blinkInterval) clearInterval(blinkInterval)
+  if (motion.matches) {
+    lookX.value = lookY.value = 0
+    isBlinking.value = false
+    return
+  }
   blinkInterval = setInterval(() => {
     if (expression.value === 'normal' || expression.value === 'smug') {
       isBlinking.value = true
@@ -452,11 +522,26 @@ onMounted(() => {
       blinkRelease = setTimeout(() => (isBlinking.value = false), 140)
     }
   }, 3600)
+}
+
+onMounted(() => {
+  window.addEventListener('mousemove', onPointerMove, { passive: true })
+  window.addEventListener('keydown', onGlobalKeydown)
+  document.addEventListener('visibilitychange', updateActivity)
+  window.addEventListener('pagehide', suspend)
+  window.addEventListener('pageshow', updateActivity)
+  motion.addEventListener('change', updateActivity)
+  updateActivity()
 })
 
 onUnmounted(() => {
   window.removeEventListener('mousemove', onPointerMove)
   window.removeEventListener('keydown', onGlobalKeydown)
+  document.removeEventListener('visibilitychange', updateActivity)
+  window.removeEventListener('pagehide', suspend)
+  window.removeEventListener('pageshow', updateActivity)
+  motion.removeEventListener('change', updateActivity)
+  stopTest()
   if (blinkInterval) clearInterval(blinkInterval)
   if (blinkRelease) clearTimeout(blinkRelease)
   if (leftTimer) clearTimeout(leftTimer)
@@ -521,7 +606,7 @@ onUnmounted(() => {
       >
         <Mic v-if="micEnabled" class="w-3.5 h-3.5 text-emerald-400" />
         <MicOff v-else class="w-3.5 h-3.5 text-zinc-400" />
-        {{ micEnabled ? t('声控中', 'Mic On') : t('开麦声控', 'Mic Off') }}
+        {{ pendingMic ? t('取消请求', 'Cancel request') : micEnabled ? t('声控中', 'Mic On') : t('开麦声控', 'Mic Off') }}
       </button>
       <button
         type="button"
@@ -538,14 +623,21 @@ onUnmounted(() => {
   <div v-else class="min-h-screen flex flex-col bg-[#faf8f4]">
     <!-- Top Header -->
     <header class="sticky top-0 z-30 border-b border-stone-200/80 bg-[#faf8f4]/90 backdrop-blur-md">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <img :src="LOGO_URL" alt="PawTuber" class="w-9 h-9 rounded-xl shadow-xs" />
+      <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1 sm:gap-3">
+        <div class="flex items-center gap-1 sm:gap-2.5">
+          <img :src="LOGO_URL" alt="" class="hidden lg:block w-9 h-9 rounded-xl shadow-xs" />
+          <button type="button" class="lg:hidden" :aria-label="t('回到桌宠预览', 'Jump to avatar preview')"
+            @click="showPreview">
+            <svg v-if="avatarMode === 'vector'" width="66" height="54" viewBox="92 25 416 348" aria-hidden="true">
+              <use href="#mascot-art" />
+            </svg>
+            <img v-else :src="LOGO_URL" alt="" class="w-9 h-9 rounded-xl" />
+          </button>
           <div class="leading-tight">
             <div class="flex items-center gap-1.5">
               <span class="font-extrabold text-base tracking-tight text-stone-900">PawTuber</span>
-              <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-md">
-                v1.0
+              <span class="hidden sm:block text-[11px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-md">
+                v1.2
               </span>
             </div>
             <p class="text-[11px] text-stone-500 hidden sm:block">
@@ -561,7 +653,8 @@ onUnmounted(() => {
             @click="stageMode = true"
           >
             <Maximize2 class="w-3.5 h-3.5" />
-            {{ t('OBS 纯净挂件模式', 'OBS Stage Mode') }}
+            <span class="hidden sm:inline">{{ t('OBS 纯净挂件模式', 'OBS Stage Mode') }}</span>
+            <span class="sm:hidden">OBS</span>
           </button>
 
           <button
@@ -577,7 +670,7 @@ onUnmounted(() => {
             :href="REPO_URL"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-bold text-stone-700"
+            class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-bold text-stone-700"
           >
             GitHub
             <ExternalLink class="w-3 h-3 text-stone-400" />
@@ -619,7 +712,7 @@ onUnmounted(() => {
               <button
                 type="button"
                 class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-900/75 hover:bg-zinc-900 text-white text-xs font-bold transition cursor-pointer"
-                @click="triggerTestTalk"
+                data-test-talk @click="triggerTestTalk"
               >
                 🗣️ {{ t('试说话', 'Test Talk') }}
               </button>
@@ -709,7 +802,7 @@ onUnmounted(() => {
             >
               <Mic v-if="micEnabled" class="w-4 h-4" />
               <MicOff v-else class="w-4 h-4" />
-              {{ micEnabled ? t('麦克风声控已开启', 'Voice Mic Active') : t('开启麦克风声控开口', 'Enable Mic Voice Sync') }}
+              {{ pendingMic ? t('取消请求', 'Cancel request') : micEnabled ? t('麦克风声控已开启', 'Voice Mic Active') : t('开启麦克风声控开口', 'Enable Mic Voice Sync') }}
             </button>
 
             <div class="flex-1 min-w-[160px] space-y-1">
@@ -754,7 +847,7 @@ onUnmounted(() => {
             <button
               type="button"
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition cursor-pointer"
-              @click="exportSingleStickerPng"
+              data-sticker @click="exportSingleStickerPng"
             >
               <Download class="w-4 h-4" />
               {{ t('导出 1024px 透明表情贴纸', 'Export 1024px PNG Sticker') }}
@@ -763,7 +856,7 @@ onUnmounted(() => {
               type="button"
               :disabled="isExportingPack"
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer"
-              @click="exportAllExpressionsZip"
+              data-pack @click="exportAllExpressionsZip"
             >
               <Package class="w-4 h-4 text-amber-400" />
               {{ isExportingPack ? t('正在打包 6 表情...', 'Packing 6 Stickers...') : t('打包全套 6 表情 ZIP', 'Download 6-Sticker ZIP') }}
@@ -780,6 +873,11 @@ onUnmounted(() => {
             {{ copiedKind === 'share' ? t('已复制分享链接！', 'Copied Link!') : t('复制捏脸分享链接', 'Copy Share Link') }}
           </button>
         </div>
+        <div v-if="exportError" class="mt-2 text-sm text-red-600" role="alert">{{ exportError }}</div>
+        <label v-if="copyFallback" class="block p-2 text-xs">
+          {{ t('浏览器未允许复制，请选中下面的链接复制', 'Select and copy this link') }}
+          <input :value="copyFallback" class="w-full rounded bg-white p-2 text-stone-900" readonly @focus="($event.target as HTMLInputElement).select()" />
+        </label>
       </section>
 
       <!-- Right: Studio Customizer Panel -->
@@ -877,6 +975,7 @@ onUnmounted(() => {
                       ? 'border-amber-500 bg-amber-50 text-amber-950'
                       : 'border-stone-200 text-stone-600 hover:border-stone-300'
                   "
+                  :data-species="sp.id"
                   @click="config.species = sp.id"
                 >
                   {{ sp.emoji }} {{ t(sp.zh, sp.en) }}
@@ -884,6 +983,18 @@ onUnmounted(() => {
               </div>
             </div>
           </div>
+
+          <fieldset class="space-y-1.5 min-w-0">
+            <legend class="text-xs font-extrabold text-stone-700">{{ t('嘴型', 'Mouth') }}</legend>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button v-for="item in MOUTH_OPTIONS" :key="item.id" type="button" :data-mouth-option="item.id"
+                class="py-2 px-1 rounded-xl border text-xs font-bold cursor-pointer"
+                :aria-pressed="config.mouthStyle === item.id"
+                :class="config.mouthStyle === item.id ? 'border-amber-500 bg-amber-50 text-amber-950' : 'border-stone-200 text-stone-600'"
+                @click="config.mouthStyle = item.id">{{ t(item.zh, item.en) }}</button>
+            </div>
+            <p class="text-[11px] text-stone-600">{{ t('随物种会保留兔牙、犬齿或小舌头。试说话时下巴也会跟着动。', 'Species follows the muzzle, teeth and tongue. Try the voice preview to see it move.') }}</p>
+          </fieldset>
 
           <!-- Colors (Supports Heterochromia!) -->
           <div class="space-y-2">
@@ -1109,7 +1220,7 @@ onUnmounted(() => {
     <footer class="border-t border-stone-200/80 bg-white/75 mt-8">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500">
         <p>
-          🐾 <strong class="text-stone-800">PawTuber v1.1</strong> —
+          🐾 <strong class="text-stone-800">PawTuber v1.2</strong> —
           {{ t('免费开源 · MIT License · 100% 浏览器本地运行，音频与贴图绝不上传', 'Free & Open Source · MIT · 100% Local Browser Processing') }}
         </p>
         <div class="flex flex-wrap items-center gap-3">

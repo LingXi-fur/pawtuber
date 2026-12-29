@@ -14,11 +14,22 @@ export type DeskPropId = 'keyboard' | 'camera' | 'tablet' | 'gamepad' | 'boba'
 
 export type ExpressionId = 'normal' | 'happy' | 'blush' | 'shocked' | 'smug' | 'sleepy'
 
+export const MOUTH_OPTIONS = [
+  { id: 'auto', zh: '随物种', en: 'Species' },
+  { id: 'smile', zh: '弯弯笑', en: 'Smile' },
+  { id: 'blep', zh: '吐舌', en: 'Blep' },
+  { id: 'grin', zh: '露牙', en: 'Fangs' },
+  { id: 'surprise', zh: '圆嘴', en: 'Round' },
+  { id: 'pout', zh: '嘟嘴', en: 'Pout' },
+] as const
+export type MouthStyle = typeof MOUTH_OPTIONS[number]['id']
+
 export type StageBgId = 'studio-dark' | 'cream-desk' | 'greenscreen' | 'bluescreen' | 'transparent'
 
 export interface FursonaAvatarConfig {
   name: string
   species: SpeciesId
+  mouthStyle: MouthStyle
   primaryColor: string
   secondaryColor: string
   earInnerColor: string
@@ -102,6 +113,7 @@ export const FURSONA_PRESETS: FursonaPreset[] = [
       accentColor: '#38BDF8',
       accessory: 'scarf',
       deskProp: 'camera',
+      mouthStyle: 'auto',
       showCheekTufts: true,
       showBlush: true,
       showNameplate: true,
@@ -124,6 +136,7 @@ export const FURSONA_PRESETS: FursonaPreset[] = [
       accentColor: '#F59E0B',
       accessory: 'headphones',
       deskProp: 'keyboard',
+      mouthStyle: 'auto',
       showCheekTufts: true,
       showBlush: true,
       showNameplate: true,
@@ -146,6 +159,7 @@ export const FURSONA_PRESETS: FursonaPreset[] = [
       accentColor: '#8B5CF6',
       accessory: 'sunglasses',
       deskProp: 'gamepad',
+      mouthStyle: 'auto',
       showCheekTufts: true,
       showBlush: false,
       showNameplate: true,
@@ -168,6 +182,7 @@ export const FURSONA_PRESETS: FursonaPreset[] = [
       accentColor: '#F472B6',
       accessory: 'bow',
       deskProp: 'tablet',
+      mouthStyle: 'auto',
       showCheekTufts: false,
       showBlush: true,
       showNameplate: true,
@@ -190,6 +205,7 @@ export const FURSONA_PRESETS: FursonaPreset[] = [
       accentColor: '#F59E0B',
       accessory: 'bell-collar',
       deskProp: 'boba',
+      mouthStyle: 'auto',
       showCheekTufts: true,
       showBlush: true,
       showNameplate: true,
@@ -212,6 +228,7 @@ export const FURSONA_PRESETS: FursonaPreset[] = [
       accentColor: '#EF4444',
       accessory: 'bell-collar',
       deskProp: 'keyboard',
+      mouthStyle: 'auto',
       showCheekTufts: true,
       showBlush: true,
       showNameplate: true,
@@ -234,6 +251,7 @@ export const FURSONA_PRESETS: FursonaPreset[] = [
       accentColor: '#38BDF8',
       accessory: 'scarf',
       deskProp: 'boba',
+      mouthStyle: 'auto',
       showCheekTufts: true,
       showBlush: true,
       showNameplate: true,
@@ -256,6 +274,7 @@ export const FURSONA_PRESETS: FursonaPreset[] = [
       accentColor: '#F59E0B',
       accessory: 'bell-collar',
       deskProp: 'camera',
+      mouthStyle: 'auto',
       showCheekTufts: true,
       showBlush: true,
       showNameplate: true,
@@ -311,6 +330,7 @@ export function sanitizeAvatarConfig(raw: Partial<FursonaAvatarConfig>): Fursona
   return {
     name: typeof raw.name === 'string' ? raw.name.slice(0, 24) : base.name,
     species: VALID_SPECIES.has(raw.species as SpeciesId) ? (raw.species as SpeciesId) : base.species,
+    mouthStyle: MOUTH_OPTIONS.find(option => option.id === raw.mouthStyle)?.id ?? 'auto',
     primaryColor: safeColor(raw.primaryColor, base.primaryColor),
     secondaryColor: safeColor(raw.secondaryColor, base.secondaryColor),
     earInnerColor: safeColor(raw.earInnerColor, base.earInnerColor),
@@ -396,6 +416,7 @@ export function generateRandomFursona(): FursonaAvatarConfig {
   return {
     name: pick(['星野狐', '棉花狼', '布丁柴', '波子龙', '糯米兔', '可可猫']),
     species: pick(SPECIES_OPTIONS).id,
+    mouthStyle: 'auto',
     primaryColor: pal.p,
     secondaryColor: pal.s,
     earInnerColor: pal.e,

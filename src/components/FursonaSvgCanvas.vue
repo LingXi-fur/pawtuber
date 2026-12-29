@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { mouthPose } from '../core/mouth'
 import type { ExpressionId, FursonaAvatarConfig } from '../core/avatarConfig'
 
 export interface FloatingParticle {
@@ -57,6 +58,9 @@ const effectiveExpression = computed<ExpressionId>(() =>
   props.boopActive ? 'blush' : props.expression,
 )
 
+const mouth = computed(() => mouthPose(props.config.species, props.config.mouthStyle,
+  effectiveExpression.value, props.isTalking ? Math.max(.13, props.mouthOpen) : props.mouthOpen))
+
 const outlineStroke = '#272324'
 </script>
 
@@ -78,7 +82,7 @@ const outlineStroke = '#272324'
     </defs>
 
     <!-- Main Mascot Body & Head Group -->
-    <g filter="url(#paw-soft-shadow)">
+    <g id="mascot-art" filter="url(#paw-soft-shadow)">
       <!-- Fluffy Tail peeking behind right side -->
       <g
         class="transition-transform duration-200 origin-[410px_360px]"
@@ -583,31 +587,17 @@ const outlineStroke = '#272324'
           <ellipse cx="297" cy="259" rx="4" ry="2" fill="#FFFFFF" opacity="0.55" />
         </g>
 
-        <!-- VOICE-REACTIVE MOUTH -->
-        <g v-if="isTalking || mouthOpen > 0.14 || effectiveExpression === 'shocked'">
-          <ellipse
-            cx="300"
-            :cy="288 + mouthOpen * 6"
-            :rx="effectiveExpression === 'shocked' ? 14 : 16 + mouthOpen * 8"
-            :ry="effectiveExpression === 'shocked' ? 17 : Math.max(8, mouthOpen * 22)"
-            fill="#9F1239"
-            :stroke="outlineStroke"
-            stroke-width="5"
-          />
-          <!-- Cute tongue -->
-          <ellipse
-            cx="300"
-            :cy="294 + mouthOpen * 10"
-            :rx="10 + mouthOpen * 4"
-            :ry="Math.max(4, mouthOpen * 9)"
-            fill="#FB7185"
-          />
-          <!-- Little fang! -->
-          <path d="M288 279 L292 287 L296 279 Z" fill="#FFFFFF" />
-        </g>
-        <!-- Closed cute ":3" / w mouth -->
-        <g v-else fill="none" :stroke="outlineStroke" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M278 282 Q289 294 300 282 Q311 294 322 282" />
+        <!-- Fixed upper lip, moving jaw and species-specific teeth. -->
+        <g :data-mouth="mouth.kind" transform="translate(300 282)" :stroke="outlineStroke"
+          stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <g :transform="mouth.transform || undefined">
+            <path v-if="mouth.jaw" :d="mouth.jaw" fill="#8C2241" data-jaw />
+            <path v-if="mouth.accent" :d="mouth.accent" fill="#FF92A2" stroke="none" />
+            <path v-if="mouth.tongue" :d="mouth.tongue" fill="#FB8798" stroke-width="3.2" />
+            <path v-if="mouth.teeth" :d="mouth.teeth" fill="#FFFDF4" stroke-width="2.8" />
+            <path v-if="mouth.detail" :d="mouth.detail" stroke-width="3" />
+            <path :d="mouth.lip" data-lip />
+          </g>
         </g>
       </g>
 

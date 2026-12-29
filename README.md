@@ -8,7 +8,7 @@
 
 [![Live App](https://img.shields.io/badge/🌐_在线即开即玩-lingxi--fur.github.io%2Fpawtuber-f59e0b?style=for-the-badge)](https://lingxi-fur.github.io/pawtuber/)
 [![GitHub Release](https://img.shields.io/github/v/release/LingXi-fur/pawtuber?style=for-the-badge&color=059669)](https://github.com/LingXi-fur/pawtuber/releases)
-[![Unit Tests](https://img.shields.io/badge/Tests-5_Passed-10b981?style=for-the-badge&logo=vitest&logoColor=white)](#%E6%9C%AC%E5%9C%B0%E5%BC%80%E5%8F%91)
+[![Unit Tests](https://img.shields.io/badge/Tests-Vitest-10b981?style=for-the-badge&logo=vitest&logoColor=white)](#%E6%9C%AC%E5%9C%B0%E5%BC%80%E5%8F%91)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563eb?style=for-the-badge)](./LICENSE)
 
 [简体中文](./README.md) · [English](./README_EN.md) · [💬 晒毛与交流区 Discussions](https://github.com/LingXi-fur/pawtuber/discussions) · [💡 许愿新物种 / 反馈 Bug](https://github.com/LingXi-fur/pawtuber/issues/new/choose)
@@ -17,11 +17,18 @@
 
 ---
 
+## v1.2 嘴型与贴纸
+
+- 八个物种各有嘴型，点「随物种」恢复默认。也能自选弯弯笑、吐舌、露牙、圆嘴、嘟嘴，再用试说话查看动态。分享链接和 OBS 浏览器源会保留嘴型。
+- 用当前设置的快照导出六张表情。打包时眨眼、打字、说话都不会干扰导出。只有点打包时才下载 ZIP 模块。
+- 后台自动关闭麦克风，回到前台可重新开启。减少动态效果时关闭自动眨眼和跟随鼠标。
+- 可以从[兽设联动页](https://lingxi-fur.github.io/studio/)带着毛色、眼睛和嘴型进入舞台。自传 PNG 只在当前页面使用，分享链接仅包含矢量设定。
+
 ## ✨ 为什么好玩又实用？
 
 想在 **OBS / B站直播 / Twitch / Discord 语音 / 录屏教程** 里放一只会跟着你说话张嘴、敲键盘拍爪爪、眼神追着鼠标跑的专属毛毛吗？不用会 Live2D、不用下载几十兆软件，打开网页 30 秒搞定！
 
-- 🦊 **零美术门槛 · 6 物种矢量兽设捏脸器**：内置 **狐狸 / 狼 / 柴犬 / 猫猫 / 兔兔 / 龙龙** 6 种可动耳型与龙角，自由调整主毛色、腹毛、耳内/肉垫、**异瞳左右眼色**、配饰（围巾 / 电竞耳机 / 墨镜 / 蝴蝶结 / 铃铛项圈）与 6 套一键预设 + 随机骰子。
+- 🦊 **零美术门槛 · 8 物种矢量兽设捏脸器**：内置 **狐狸 / 狼 / 柴犬 / 猫猫 / 兔兔 / 龙龙 / 雪豹 / 小熊猫** 8 种可动耳型与龙角，自由调整主毛色、腹毛、耳内/肉垫、**异瞳左右眼色**、配饰（围巾 / 电竞耳机 / 墨镜 / 蝴蝶结 / 铃铛项圈）与 8 套一键预设 + 随机骰子。
 - ⌨️ **5 款互动桌前道具 + 专属拍爪特效与合成音效**：
   - `⌨️ 机械键盘`（码字/写代码直播，敲键冒字母气泡 + 机械轴 thock 音效）
   - `📸 单反相机`（**毛摄专属！** 敲键举起相机触发闪光灯与小照片特效 + 快门音效）
