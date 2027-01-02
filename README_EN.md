@@ -17,13 +17,13 @@
 
 ## ✨ Highlights
 
-- **🦊 6-Species Vector Fursona Maker**: Fox, Wolf, Shiba, Cat, Bunny, and Dragon with heterochromia eye pickers, cheek tufts, 6 accessories (Scarf, Headphones, Shades, Ribbon Bow, Bell Collar), 6 instant presets & Randomize.
+- **🦊 8-Species Vector Fursona Maker**: Fox, Wolf, Shiba, Cat, Bunny, Dragon, Snow Leopard & Red Panda with distinct muzzles, customizable mouth expressions, heterochromia eye pickers, cheek tufts, accessories, 8 presets & [Fursona Studio](https://lingxi-fur.github.io/studio/?lang=en) handoff.
 - **⌨️ 5 Interactive Desk Props (Bongo Paws!)**: Mechanical Keyboard, DSLR Camera (with flash burst!), Drawing Tablet (cursor-tracked stylus!), Gamepad, and Boba Tea + Con Pin.
 - **💕 Boopable Nose**: Click the nose for instant blush, floating hearts, and an optional synthesized squeak!
-- **🎙️ Local Mic Voice Sync**: Pure Web Audio API RMS mouth animation — zero audio ever leaves your browser.
+- **🎙️ Local Mic Voice Sync**: Pure Web Audio API RMS reactive jaw motion (automatically turns off mic in background tabs) — zero audio ever leaves your browser.
 - **🖼️ Custom PNGTuber Mode**: Drop 2–4 local transparent PNGs (Idle / Talking / Blinking / Action) for instant voice-reactive bounce.
 - **🎬 OBS Browser Source Ready**: 1-click copyable transparent Browser Source URL (`?stage=1&bg=transparent#p=...`) plus green/blue screen chroma-key modes.
-- **📦 1024px Transparent Sticker Export**: Download single PNG stickers or a full 6-expression ZIP sticker pack for Telegram / Discord / QQ.
+- **📦 1024px Transparent Sticker Export**: Download single PNG stickers or a full 6-expression ZIP sticker pack (lazy-loaded ZIP encoder) for Telegram / Discord / QQ.
 
 ## 🛠️ Development
 
@@ -36,4 +36,4 @@ npm test
 npm run build
 ```
 
-Sister project: **[FurKit (12-in-1 Furry Toolbox)](https://github.com/LingXi-fur/furkit)** · MIT License.
+Explore all 11 local-first tools at **[LingXi Furry Hub](https://lingxi-fur.github.io/)** · **[Fursona Studio](https://lingxi-fur.github.io/studio/?lang=en)** · MIT License.

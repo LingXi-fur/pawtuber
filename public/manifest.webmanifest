@@ -1,0 +1,15 @@
+{
+  "name": "PawTuber · 毛爪互动直播桌宠",
+  "short_name": "PawTuber",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#d97706",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -69,10 +69,10 @@ npm run build  # 类型检查与生产构建
 
 ## 💬 反馈问题、许愿新物种 & 姊妹项目
 
-- 💡 **想加新物种耳朵（雪豹/鲨鱼/鹿/垂耳兔）、新配饰或新桌前道具？** [点此许愿 →](https://github.com/LingXi-fur/pawtuber/issues/new?template=feature_request.md)
+- 💡 **想加新物种耳朵（鲨鱼 / 鹿 / 垂耳兔 / 鸟兽）、新配饰或新桌前道具？** [点此许愿 →](https://github.com/LingXi-fur/pawtuber/issues/new?template=feature_request.md)
 - 🐛 **遇到 Bug 或 OBS 兼容问题？** [点此反馈 →](https://github.com/LingXi-fur/pawtuber/issues/new?template=bug_report.md)
 - 💬 **晒出你捏的毛爪桌宠链接！** [前往 Discussions 交流区 →](https://github.com/LingXi-fur/pawtuber/discussions)
-- 🐾 **姊妹开源项目**：[**FurKit · 毛毛工具箱 (12 合 1)**](https://github.com/LingXi-fur/furkit) — 毛选片、画框防盗、电子名片、兽聚日程、毛料色号配对、兽设卡、吧唧无料拼版全搞定！
+- 🐾 **更多工具**：[**LingXi Furry 开源总站 (11 个本地工具)**](https://lingxi-fur.github.io/) · [**兽设联动页 (一份配色四种玩法)**](https://lingxi-fur.github.io/studio/) · [**FurKit 毛毛工具箱**](https://github.com/LingXi-fur/furkit)
 
 ## 📄 开源协议
 
